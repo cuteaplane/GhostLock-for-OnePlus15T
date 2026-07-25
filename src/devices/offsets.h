@@ -19,9 +19,8 @@ struct kernel_offsets {
 #define OFFSETS_ENTRY(uname, ...) { .uname_r = uname, __VA_ARGS__ }
 
 static const struct kernel_offsets known_offsets[] = {
-  /* Add new devices by creating src/devices/<name>/offsets.h */
-#include "ace6t/offsets.h"
-#include "op15/offsets.h"
+  /* OnePlus 15T (PLZ110) - SM8850 / Snapdragon 8 Elite */
+#include "plz110t/offsets.h"
   { .uname_r = NULL }
 };
 

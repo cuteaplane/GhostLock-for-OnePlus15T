@@ -1,10 +1,12 @@
-# GhostLock — OnePlus
+# GhostLock — OnePlus 15T
 
 [![中文](https://img.shields.io/badge/语言-中文-red)](README_CN.md)
 
-Kernel exploit targeting locked-bootloader OnePlus devices. Uses **CVE-2026-43499** to obtain root access **without unlocking the bootloader or modifying boot.img**.
+Kernel exploit targeting locked-bootloader OnePlus 15T devices. Uses **CVE-2026-43499** to obtain root access **without unlocking the bootloader or modifying boot.img**.
 
 > **Authorized security research and educational purposes only.**
+>
+> **Modified from the original GhostLock-for-OnePlus repository**, adapted for OnePlus 15T (PLZ110 / SM8850 / Snapdragon 8 Elite) physical memory layout and CPU timing.
 
 ---
 
@@ -54,11 +56,9 @@ futex PI UAF (CVE-2026-43499)
 
 | Device | Codename | SoC | Kernel | Firmware | Status |
 |--------|----------|-----|--------|----------|--------|
-| OnePlus Ace 6T | PLR110 | SM8845 (Snapdragon 8s Elite) | `6.12.38-android16-5-...-ab14275539-4k` | ColorOS 16.0.2.403 | ✅ Verified |
-| OnePlus Ace 6T | PLR110 | SM8845 (Snapdragon 8s Elite) | `6.12.38-android16-5-...-ab14552068-4k` | ColorOS 16.0.8.301 | ✅ Verified |
-| OnePlus 15 | PLK110 | SM8845 (Snapdragon 8s Elite) | `6.12.23-android16-5-...-ab14541642-4k` | — | ✅ Verified |
+| OnePlus 15T | PLZ110 | SM8850 (Snapdragon 8 Elite) | `6.12.38-android16-5-g844001fb8721-ab14552068-4k` | ColorOS 16.0.9.400 | ✅ Verified |
 
-> Other OnePlus devices on the same SoC family, Android 16, or kernel 6.12.x can be adapted via boot.img offset extraction.
+For Ace 6T and OnePlus 15, see the original repository.
 
 ---
 
@@ -326,40 +326,7 @@ ghostlock-oneplus/
 
 ## Adding New Devices
 
-Only the target device's `boot.img` is needed — no root, no device access required.
-
-### Extract Offsets
-
-```bash
-# 1. Extract kernel from boot.img
-python -c "import struct; d=open('boot.img','rb').read(); \
-           open('kernel','wb').write(d[4096:4096+struct.unpack_from('<I',d,8)[0]])"
-
-# 2. Get kallsyms (root: adb shell su -c 'cat /proc/kallsyms' > kallsyms.txt)
-#    Or from vmlinux: nm vmlinux > kallsyms.txt
-
-# 3. Extract global symbol offsets
-python tools/extract_target.py     # 28 offsets, auto-verified
-
-# 4. Extract struct field offsets
-python tools/extract_btf.py kernel  # 57 offsets, auto-verified
-```
-
-### Adaptation Steps
-
-1. Create `src/devices/<name>/offsets.h` (see `ace6t/offsets.h`)
-2. `#include` it in `src/devices/offsets.h`
-3. Update `src/core/target.h` `KIMAGE_TEXT_BASE` and memory layout if needed
-4. Rebuild
-
-### Cross-Device Tuning
-
-| Item | Notes |
-|------|-------|
-| `VA_BITS` | 48 vs 39 → update `target.h` memory layout |
-| Timing | Tweak `PSELECT_*` params in `common.h` |
-| Ashmem | C vs Rust impl → update extract_target.py symbol matching |
-| Secureguard | Non-OnePlus devices may simplify deployment |
+This repository has been modified; see the original repository for details.
 
 ---
 

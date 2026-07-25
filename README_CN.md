@@ -1,10 +1,12 @@
-# GhostLock — OnePlus
+# GhostLock — OnePlus 15T
 
 [![English](https://img.shields.io/badge/Language-English-blue)](README.md)
 
-适用于 OnePlus 锁 Bootloader 设备的内核漏洞利用工具。利用 **CVE-2026-43499** 在**不解锁 Bootloader、不修改 boot.img** 的前提下获取 root 权限。
+适用于 OnePlus 15T 锁 Bootloader 设备的内核漏洞利用工具。利用 **CVE-2026-43499** 在**不解锁 Bootloader、不修改 boot.img** 的前提下获取 root 权限。
 
 > **仅限授权的安全研究和教育用途。**
+>
+> **本仓库修改自 [GhostLock-for-OnePlus 源仓库](https://github.com/p2p3p/GhostLock-for-OnePlus)**，专门适配 OnePlus 15T (PLZ110 / SM8850 / 骁龙 8 Elite) 的物理内存布局和 CPU 时序。
 
 ---
 
@@ -54,12 +56,9 @@ futex PI UAF (CVE-2026-43499)
 
 | 设备 | 代号 | SoC | 内核版本 | 固件 | 状态 |
 |------|------|-----|---------|------|------|
-| 一加 Ace 6T | PLR110 | SM8845 (骁龙 8s Elite) | `6.12.38-android16-5-...-ab14275539-4k` | ColorOS 16.0.2.403 | ✅ 已验证 |
-| 一加 Ace 6T | PLR110 | SM8845 (骁龙 8s Elite) | `6.12.38-android16-5-...-ab14552068-4k` | ColorOS 16.0.8.301 | ✅ 已验证 |
-| 一加 15 | PLK110 | SM8845 (骁龙 8s Elite) | `6.12.23-android16-5-...-ab14541642-4k` | — | ✅ 已验证 |
+| 一加 15T | PLZ110 | SM8850 (骁龙 8 Elite) | `6.12.38-android16-5-g844001fb8721-ab14552068-4k` | ColorOS 16.0.9.400 | ✅ 已验证 |
 
-> 其他同 SoC 系列、Android 16 / 内核 6.12.x 的一加设备可通过提取 boot.img 适配。
-
+Ace6T和一加15，请见原仓库。
 ---
 
 ## 前置条件
@@ -309,7 +308,7 @@ ghostlock-oneplus/
 │   │       └── utils.h            # 辅助宏 (pr_info / SYSCHK / ASSERT 等)
 │   └── devices/                   # 设备偏移表
 │       ├── offsets.h              # 聚合所有设备偏移 (查找表 + 哨兵)
-│       ├── ace6t/offsets.h        # 一加 Ace 6T 偏移 (2 个内核版本)
+│       ├── ace6t/offsets.h        # 一加 Ace 6T & 15T 偏移 (2 个内核版本)
 │       └── op15/offsets.h         # 一加 15 偏移 (1 个内核版本)
 └── tools/                         # 偏移提取工具链
     ├── extract_target.py          # 从 kallsyms 提取全局符号偏移 (28 个)
@@ -333,52 +332,13 @@ ghostlock-oneplus/
 
 ## 适配新设备
 
-只需目标设备的 `boot.img` 即可提取偏移——无需 root，无需设备访问。
-
-### 提取偏移
-
-```bash
-# 1. 从 boot.img 提取内核
-python -c "import struct; d=open('boot.img','rb').read(); \
-           open('kernel','wb').write(d[4096:4096+struct.unpack_from('<I',d,8)[0]])"
-
-# 2. 获取 kallsyms 符号表 (有 root: adb shell su -c 'cat /proc/kallsyms' > kallsyms.txt)
-#    或从 vmlinux: nm vmlinux > kallsyms.txt
-
-# 3. 提取全局符号偏移
-python tools/extract_target.py     # 28 个偏移，自动交叉验证
-
-# 4. 提取结构体字段偏移
-python tools/extract_btf.py kernel  # 57 个偏移，自动验证
-```
-
-### 适配步骤
-
-1. 在 `src/devices/` 下创建 `<设备名>/offsets.h`，参考 `ace6t/offsets.h`
-2. 在 `src/devices/offsets.h` 中 `#include` 新文件
-3. 如有必要，更新 `src/core/target.h` 中的 `KIMAGE_TEXT_BASE` 和内存布局
-4. 重新编译
-
-### 跨设备调整项
-
-| 调整项 | 说明 |
-|--------|------|
-| `VA_BITS` | 48 vs 39 → 更新 `target.h` 内存布局 |
-| 时序参数 | 调整 `common.h` 中的 `PSELECT_*` 参数 |
-| ashmem 实现 | C vs Rust → 更新 extract_target.py 符号匹配规则 |
-| secureguard | 无 OnePlus secureguard 可简化部署流程 |
-
----
+该仓库进行了一定程度上的修改，具体请参见原仓库。
 
 ## 常见问题
 
 ### Q: 运行后没有任何输出？
 
 检查是否在 **ADB shell** 环境中运行。App 上下文应使用 `--bootstrap` 模式。
-
-### Q: "no offsets for this kernel"？
-
-你的内核版本尚未收录。按[适配新设备](#适配新设备)提取偏移后重新编译。
 
 ### Q: Write 1 老是失败？
 
