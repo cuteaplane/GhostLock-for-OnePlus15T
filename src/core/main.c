@@ -308,6 +308,8 @@ static void write_root_script(void) {
     "  grep -q kernelsu /proc/modules 2>/dev/null && echo '[+] KSU LOADED' || echo '[!] KSU NOT loaded'\n"
     "  grep kernelsu /proc/modules && echo '[+] KSU loaded' || echo '[!] KSU NOT loaded'\n"
     "fi\n"
+    "load_policy /sys/fs/selinux/policy 2>/dev/null\n"
+    "echo '[*] SELinux policy reloaded after KSU'\n"
     "RSPROP=$(find /data/app -path '*/com.resukisu.resukisu*/lib/arm64/libksud.so' 2>/dev/null | head -1)\n"
     "if [ -n \"$RSPROP\" ]; then\n"
     "  chmod 755 \"$RSPROP\" 2>/dev/null\n"
@@ -319,9 +321,11 @@ static void write_root_script(void) {
     "if [ -n \"$APK\" ] && [ -x /data/adb/ksud ]; then\n"
     "  /data/adb/ksud kernel dynamic-manager set-apk \"$APK\" 2>/dev/null && echo '[+] dynamic manager set'\n"
     "fi\n"
-    "echo 1 > /sys/fs/selinux/enforce 2>/dev/null\n"
+    "load_policy /sys/fs/selinux/policy 2>/dev/null\n"
+"echo 1 > /sys/fs/selinux/enforce 2>/dev/null\n"
     "echo '[*]' $(id) 'enforce='$(cat /sys/fs/selinux/enforce 2>/dev/null)\n"
     "echo '[+] done'\n"
+    "echo '[!] Please toggle WiFi or mobile data off/on to restore network'\n"
     "if [ -t 0 ]; then exec /system/bin/sh -i; fi\n";
   write(sfd, script, strlen(script));
   close(sfd);
