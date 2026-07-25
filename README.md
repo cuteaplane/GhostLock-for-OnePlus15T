@@ -6,7 +6,7 @@ Kernel exploit targeting locked-bootloader OnePlus 15T devices. Uses **CVE-2026-
 
 > **Authorized security research and educational purposes only.**
 >
-> **Modified from the original GhostLock-for-OnePlus repository**, adapted for OnePlus 15T (PLZ110 / SM8850 / Snapdragon 8 Elite) physical memory layout and CPU timing.
+> **Modified from the original [GhostLock-for-OnePlus repository](https://github.com/p2p3p/GhostLock-for-OnePlus)**, adapted for OnePlus 15T (PLZ110 / SM8850 / Snapdragon 8 Elite) physical memory layout and CPU timing.
 
 ---
 
