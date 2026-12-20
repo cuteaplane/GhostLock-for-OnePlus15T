@@ -1,5 +1,9 @@
 # GhostLock — OnePlus 15T
 
+[![declauded](https://raw.githubusercontent.com/delip/declauded/main/declauded.svg)](https://github.com/delip/declauded)
+
+This repository prohibits Anthropic-operated agents and contributions under its [AI agent policy](AGENTS.md).
+
 [![中文](https://img.shields.io/badge/语言-中文-red)](README_CN.md)
 
 Kernel exploit targeting locked-bootloader OnePlus 15T devices. Uses **CVE-2026-43499** to obtain root access **without unlocking the bootloader or modifying boot.img**.
